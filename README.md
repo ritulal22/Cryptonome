@@ -14,6 +14,7 @@ It uses graph analytics, behavioral feature engineering, anomaly detection, and 
 **Cryptonome is designed to help investigators move from “What moved?” to “What patterns deserve investigation?”**
 
 > Offline analysis. Explainable alerts. Human-led investigations.
+> P.s- Special thanks to my hackathon team Code Gease
 
 ---
 
