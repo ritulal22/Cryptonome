@@ -1,0 +1,30 @@
+# Cryptonome configuration - every key is optional; omitted keys use the defaults in src/cryptonome/config.py
+seed: 42
+
+# --- enrichment (offline). GeoIP enrichment is disabled unless a real database is configured.
+# geoip_db: /opt/geoip/GeoLite2-City.mmdb      # or a CSV with columns: network,country,asn,org
+# geoip_asn_db: /opt/geoip/GeoLite2-ASN.mmdb
+
+# --- models
+ae_backend: sklearn          # sklearn | torch | none
+iforest_estimators: 300
+weight_iforest: 0.6
+weight_ae: 0.4
+min_tx_for_scoring: 2
+
+# --- fusion & alerting
+fusion_weight: 0.3
+cluster_boost: 0.8           # shared-IP cluster corroboration (0 disables)
+severity_thresholds: {critical: 0.90, high: 0.80, medium: 0.70}
+max_alerts: 100
+
+# --- features
+burst_window_s: 3600
+geo_hop_window_s: 3600
+
+# --- report / graph
+report_graphs: 25
+ego_radius: 4
+ego_max_nodes: 90
+timeline_windows: 10
+explain_method: auto         # auto | shap | shapley

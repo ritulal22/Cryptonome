@@ -1,0 +1,5 @@
+# Optional upgrades - each is auto-detected at runtime, nothing breaks without them
+streamlit>=1.50     # interactive investigator dashboard
+shap>=0.44          # true SHAP values (otherwise built-in occlusion attribution is used)
+torch>=2.0          # PyTorch autoencoder backend (otherwise scikit-learn autoencoder)
+geoip2>=4.7         # MaxMind .mmdb GeoIP/ASN databases (otherwise CSV CIDR database)

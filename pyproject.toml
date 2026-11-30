@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cryptonome"
+version = "1.0.0"
+description = "Offline AI-powered monitoring & analysis of Bitcoin transaction traffic (SIH26146)"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "numpy>=1.24",
+  "pandas>=2.0",
+  "networkx>=3.0",
+  "scikit-learn>=1.3",
+  "scipy>=1.10",
+  "pyyaml>=6.0",
+  "joblib>=1.3",
+]
+
+[project.optional-dependencies]
+dashboard = ["streamlit>=1.50"]
+shap = ["shap>=0.44"]
+torch = ["torch>=2.0"]
+geoip = ["geoip2>=4.7"]
+all = ["streamlit>=1.50", "shap>=0.44", "torch>=2.0", "geoip2>=4.7"]
+
+[project.scripts]
+cryptonome = "cryptonome.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+cryptonome = ["data/*.csv", "dashboard/static/*.js", "dashboard/static/vendor/*.js"]
