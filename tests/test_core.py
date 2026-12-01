@@ -166,6 +166,14 @@ class PipelineTests(unittest.TestCase):
         p.write_text("bogus: 1\n")
         with self.assertRaises(ValueError): load_config(p)
 
+    def test_config_rejects_invalid_ranges_and_threshold_order(self):
+        with self.assertRaisesRegex(ValueError, "drift_split"):
+            Config(drift_split=1.1)
+        with self.assertRaisesRegex(ValueError, "severity_thresholds must be ordered"):
+            Config(severity_thresholds={"critical": 0.7, "high": 0.8, "medium": 0.6})
+        with self.assertRaisesRegex(ValueError, "group_weights must have a positive total"):
+            Config(group_weights={group: 0.0 for group in ("blockchain", "network", "temporal", "behavioral")})
+
 
 class ReportTests(unittest.TestCase):
     def test_outputs_and_hostile_input(self):

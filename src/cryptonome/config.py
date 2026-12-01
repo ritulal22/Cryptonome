@@ -1,8 +1,11 @@
 """Central configuration. Every tunable lives here; override with a YAML file."""
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field, fields, asdict
 from pathlib import Path
+
+from .schema import GROUPS
 
 
 @dataclass
@@ -43,8 +46,83 @@ class Config:
     timeline_windows: int = 10
     explain_method: str = "auto"         # auto | shap | shapley
 
+    def __post_init__(self):
+        _validate_config(self)
+
     def to_dict(self) -> dict:
         return asdict(self)
+
+
+def _validate_config(cfg: Config) -> None:
+    if isinstance(cfg.seed, bool) or not isinstance(cfg.seed, int):
+        raise ValueError("seed must be an integer.")
+
+    positive_ints = (
+        "burst_window_s", "geo_hop_window_s", "min_tx_for_scoring",
+        "iforest_estimators", "ae_epochs", "max_alerts", "ego_max_nodes",
+    )
+    for name in positive_ints:
+        value = getattr(cfg, name)
+        if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+            raise ValueError(f"{name} must be a positive integer.")
+    if isinstance(cfg.timeline_windows, bool) or not isinstance(cfg.timeline_windows, int) or cfg.timeline_windows < 2:
+        raise ValueError("timeline_windows must be an integer of at least 2.")
+    if isinstance(cfg.report_graphs, bool) or not isinstance(cfg.report_graphs, int) or cfg.report_graphs < 0:
+        raise ValueError("report_graphs must be a non-negative integer.")
+    if isinstance(cfg.ego_radius, bool) or not isinstance(cfg.ego_radius, int) or cfg.ego_radius < 0:
+        raise ValueError("ego_radius must be a non-negative integer.")
+
+    def finite_number(name: str, value) -> float:
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+            raise ValueError(f"{name} must be a finite number.")
+        return float(value)
+
+    drift_split = finite_number("drift_split", cfg.drift_split)
+    if not 0.0 <= drift_split <= 1.0:
+        raise ValueError("drift_split must be between 0 and 1.")
+
+    for name in ("fusion_weight", "cluster_boost"):
+        value = finite_number(name, getattr(cfg, name))
+        if not 0.0 <= value <= 1.0:
+            raise ValueError(f"{name} must be between 0 and 1.")
+
+    model_weights = [finite_number(name, getattr(cfg, name)) for name in ("weight_iforest", "weight_ae")]
+    if any(value < 0.0 for value in model_weights) or sum(model_weights) <= 0.0:
+        raise ValueError("weight_iforest and weight_ae must be non-negative and not both zero.")
+
+    if not isinstance(cfg.standard_ports, (list, tuple)) or any(
+        isinstance(port, bool) or not isinstance(port, int) or not 0 <= port <= 65535
+        for port in cfg.standard_ports
+    ):
+        raise ValueError("standard_ports must be a list of integer port numbers.")
+
+    if not isinstance(cfg.group_weights, dict) or set(cfg.group_weights) - set(GROUPS):
+        raise ValueError(f"group_weights must be a mapping with keys from {GROUPS}.")
+    group_weights = {
+        group: finite_number(f"group_weights.{group}", weight)
+        for group, weight in cfg.group_weights.items()
+    }
+    if any(weight < 0.0 for weight in group_weights.values()):
+        raise ValueError("group_weights values must be non-negative.")
+    if sum(group_weights.get(group, 0.25) for group in GROUPS) <= 0.0:
+        raise ValueError("group_weights must have a positive total weight.")
+
+    required_severities = {"critical", "high", "medium"}
+    if not isinstance(cfg.severity_thresholds, dict) or set(cfg.severity_thresholds) != required_severities:
+        raise ValueError(f"severity_thresholds must contain exactly {sorted(required_severities)}.")
+    thresholds = {
+        name: finite_number(f"severity_thresholds.{name}", value)
+        for name, value in cfg.severity_thresholds.items()
+    }
+    if any(not 0.0 <= value <= 1.0 for value in thresholds.values()):
+        raise ValueError("severity_thresholds values must be between 0 and 1.")
+    if not thresholds["critical"] >= thresholds["high"] >= thresholds["medium"]:
+        raise ValueError("severity_thresholds must be ordered critical >= high >= medium.")
+
+    if cfg.ae_backend not in ("sklearn", "torch", "none"):
+        raise ValueError("ae_backend must be one of: sklearn, torch, none.")
+    if cfg.explain_method not in ("auto", "shap", "shapley"):
+        raise ValueError("explain_method must be one of: auto, shap, shapley.")
 
 
 def load_config(path: str | Path | None = None) -> Config:
@@ -73,18 +151,5 @@ def load_config(path: str | Path | None = None) -> Config:
                 raise ValueError("standard_ports must be a list of integer port numbers.")
             v = tuple(v)
         setattr(cfg, k, v)
-    if not isinstance(cfg.seed, int):
-        raise ValueError("seed must be an integer.")
-    if cfg.ae_backend not in ("sklearn", "torch", "none"):
-        raise ValueError("ae_backend must be one of: sklearn, torch, none.")
-    if cfg.explain_method not in ("auto", "shap", "shapley"):
-        raise ValueError("explain_method must be one of: auto, shap, shapley.")
-    if not 0.0 <= cfg.fusion_weight <= 1.0:
-        raise ValueError("fusion_weight must be between 0 and 1.")
-    if not isinstance(cfg.min_tx_for_scoring, int) or cfg.min_tx_for_scoring < 1:
-        raise ValueError("min_tx_for_scoring must be a positive integer.")
-    if not isinstance(cfg.max_alerts, int) or cfg.max_alerts < 1:
-        raise ValueError("max_alerts must be a positive integer.")
-    if not isinstance(cfg.timeline_windows, int) or cfg.timeline_windows < 2:
-        raise ValueError("timeline_windows must be an integer of at least 2.")
+    _validate_config(cfg)
     return cfg

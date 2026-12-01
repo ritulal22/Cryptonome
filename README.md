@@ -156,21 +156,28 @@ Cryptonome separates ingestion, enrichment, graph construction, feature extracti
 
 | Component | Responsibility |
 |---|---|
-| `ingest.py` | Parse, normalize, and validate input data |
+| `readers.py` | Read supported local CSV, TSV, JSON, JSONL, and XML formats |
+| `ingest.py` | Normalize transactions and network observations and report invalid rows |
 | `enrich.py` | Enrich observations with GeoIP and ASN context |
 | `graph.py` | Build and operate on the unified investigation graph |
 | `features.py` | Extract behavioral and graph-based features |
 | `models.py` | Anomaly detection models |
 | `explain.py` | Explain model and signal contributions |
-| `pipeline.py` | Coordinate the analysis workflow |
+| `scoring.py` | Fuse model and behavioral signals and apply risk/severity rules |
+| `investigation.py` | Build alert explanations and cumulative risk timelines |
+| `pipeline.py` | Coordinate the analysis workflow and result |
 | `report.py` | Generate analytical reports |
 | `schema.py` | Define data structures and feature schemas |
 | `synth.py` | Generate synthetic data for demonstrations |
 | `cli.py` | Command-line interface |
-| `config.py` | Load and manage configuration |
+| `config.py` | Load and validate configuration |
 | `dashboard/app.py` | Local interactive dashboard |
+| `dashboard/state.py` | Persist local dashboard settings and uploads |
+| `sources/` | Optional Esplora transaction retrieval and node-capture enrichment |
 
-Detailed architecture documentation: [`Backend1/docs/ARCHITECTURE.md`](Backend1/docs/ARCHITECTURE.md)
+The graph JavaScript asset handles browser rendering and interaction only; graph construction, analytics, risk scoring, and report data are produced by Python.
+
+Detailed architecture documentation: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
 
 ---
 
@@ -180,7 +187,7 @@ Detailed architecture documentation: [`Backend1/docs/ARCHITECTURE.md`](Backend1/
 
 - Python 3.10 or newer; Python 3.12 is used in the Windows dashboard example
 - Git
-- Core Python dependencies listed in `Backend1/requirements.txt`
+- Core Python dependencies listed in `requirements.txt`
 
 ### 1. Clone the repository
 
