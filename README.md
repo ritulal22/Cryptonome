@@ -181,25 +181,4 @@ Detailed architecture documentation: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.
 
 ---
 
-## Quick Start
 
-### Requirements
-
-- Python 3.10 or newer; Python 3.12 is used in the Windows dashboard example
-- Git
-- Core Python dependencies listed in `requirements.txt`
-
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/adityasinghrathore0807-ind/Code-Gease.git
-cd Code-Gease
-```
-
-### 2. Create and activate a virtual environment
-
-**Windows PowerShell**
-
-```powershell
-py -3.12 -m venv .venv
-.\.ven
